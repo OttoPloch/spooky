@@ -1,18 +1,18 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "window_data.hpp"
+#include "game_data.hpp"
 
 class Player
 {
 public:
 	Player( const WindowData& window_data );
 
-	void update();
+	void update( Level& curr_level );
 
 	void draw( sf::RenderWindow& window );
 
-	sf::Texture player_texture;
-	sf::Sprite player_sprite;
+	sf::Vector2f player_base_size;
 
 	float player_speed;
 	sf::Vector2f player_velocity;
@@ -21,9 +21,14 @@ public:
 	float player_boost_cooldown;
 	float player_boost_strength;
 
+	int player_z;
+
 	std::vector<sf::RectangleShape> footprints;
 private:
 	void updateFootprints();
 
 	const WindowData& window_data;
+
+	sf::Texture player_texture;
+	sf::Sprite player_sprite;
 };

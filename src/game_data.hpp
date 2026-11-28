@@ -11,9 +11,9 @@ static sf::Clock GAME_CLOCK;
 
 struct Level
 {
-	Level( float base_scale, bool make_footprints );
+	Level( float base_player_scale, bool make_footprints );
 
-	const float base_scale;
+	const float base_player_scale;
 	const bool make_footprints;
 	std::map<std::string, sf::Texture> textures;
 

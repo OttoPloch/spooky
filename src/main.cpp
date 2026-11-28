@@ -6,14 +6,7 @@
 #include "asset_manager.hpp"
 
 AssetManager assets;
-
 WindowData window_data;
-
-void log( sf::Vector2f v, bool new_line = true )
-{
-	std::cout << v.x << ", " << v.y;
-	if (new_line) std::cout << '\n';
-}
 
 void handleEvents( sf::RenderWindow& window, Player& player )
 {
@@ -23,7 +16,6 @@ void handleEvents( sf::RenderWindow& window, Player& player )
 			window.close();
 		if ( const auto resized = event->getIf<sf::Event::Resized>() )
 			window.setView( window_data.window_view );
-			// window.setView( sf::View( sf::FloatRect( { 0, 0 }, static_cast<sf::Vector2f>( window.getSize() ) ) ) );
 		if ( const auto keyPressed = event->getIf<sf::Event::KeyPressed>() )
 		{
 			if ( keyPressed->code == sf::Keyboard::Key::F11 )
@@ -34,7 +26,7 @@ void handleEvents( sf::RenderWindow& window, Player& player )
 				sf::VideoMode used_vm = window_data.video_mode;
 				if ( window_data.window_state == sf::State::Fullscreen ) used_vm = sf::VideoMode::getDesktopMode();
 
-				window.create( used_vm, window_data.window_title, window_data.window_state );
+				window.create( used_vm, window_data.window_title, window_data.window_style, window_data.window_state );
 				window.setFramerateLimit( 60 );
 			}
 			else if ( keyPressed->code == sf::Keyboard::Key::Escape )
@@ -57,11 +49,12 @@ int main()
 {
 	window_data.video_mode = sf::VideoMode( { 1600, 900 } );
 	window_data.window_title = "does it need a title?";
+	window_data.window_style = sf::Style::Default;
 	window_data.window_state = sf::State::Windowed;
 	window_data.window_view = sf::View( sf::FloatRect( { 0, 0 }, { 1920, 1080 } ) );
-	window_data.frame = sf::FloatRect( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), 0 }, { 1080*(4./3), 1080 } );
+	window_data.frame = sf::FloatRect( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), 0 }, { static_cast<float>( window_data.window_view.getSize().y*(4./3) ), window_data.window_view.getSize().y } );
 
-	sf::RenderWindow window( window_data.video_mode, window_data.window_title, window_data.window_state );
+	sf::RenderWindow window( window_data.video_mode, window_data.window_title, window_data.window_style, window_data.window_state );
 	window.setView( window_data.window_view );
 	window.setFramerateLimit( 60 );
 
@@ -71,34 +64,14 @@ int main()
 
 
 
-	sf::Texture background_texture( "assets/background_full.jpg" );
-	sf::Sprite background_full( background_texture );
-	setSpriteSize( background_full, { static_cast<float>( window_data.window_view.getSize().y * (4./3) ), window_data.window_view.getSize().y } );
-	background_full.setPosition( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), 0 } );
+	levels[0] = std::make_unique<Level>( 1.6, true );
 
-	levels[0] = std::make_unique<Level>( 1, true );
-	levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) );
-	levels[0]->objects[10][0].setPosition( { 50, 50 } );
+	initBackgroundSprite( levels[0]->objects[0].emplace_back( sf::Sprite( *assets.get( "base" ) ) ), window_data );	
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) ), window_data );
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "window" ) ) ), window_data );
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "pot" ) ) ), window_data );
 
-	sf::Texture background_texture_base( "assets/background_base.png" );
-	sf::Texture background_texture_receiver( "assets/background_receiver.png" );	
-	sf::Texture background_texture_window( "assets/background_window.png" );
-	sf::Texture background_texture_pot( "assets/background_pot.png" );
-
-	sf::Sprite background_base( background_texture_base );
-	sf::Sprite background_receiver( background_texture_receiver );
-	sf::Sprite background_window( background_texture_window );
-	sf::Sprite background_pot( background_texture_pot );
-
-	setSpriteSize( background_base, getSpriteSize( background_full ) );
-	setSpriteSize( background_receiver, getSpriteSize( background_full ) );
-	setSpriteSize( background_window, getSpriteSize( background_full ) );
-	setSpriteSize( background_pot, getSpriteSize( background_full ) );
-
-	background_base.setPosition( background_full.getPosition() );
-	background_receiver.setPosition( background_full.getPosition() );
-	background_window.setPosition( background_full.getPosition() );
-	background_pot.setPosition( background_full.getPosition() );
+	int curr_level = 0;
 
 	Player player( window_data );
 
@@ -106,34 +79,33 @@ int main()
 	{
 		handleEvents( window, player );
 
-		player.update();
+		player.update( *levels[curr_level] );
 
 	
 
 		window.clear( sf::Color( 205, 155, 55 ) );
 
-		// window.draw( background_full );
 
-		window.draw( background_base );
 
-		player.draw( window );
-
-		window.draw( background_receiver );
-		window.draw( background_window );
-		window.draw( background_pot );
-
-		for ( auto& object_layer : levels[0]->objects )
+		bool has_drawn_player = false;
+		for ( auto& entry : levels[curr_level]->objects )
 		{
-			for ( auto& s : object_layer.second )
+			if ( !has_drawn_player && entry.first >= player.player_z )
 			{
-				window.draw( s );
+				player.draw( window );
+				has_drawn_player = true;
 			}
+			
+			for ( auto& s : entry.second )
+				window.draw( s );
 		}
 
 		// window.draw( border_bar );
 		// border_bar.setPosition( { static_cast<float>( window_data.window_view.getSize().x * (7./8) ), 0 } );
 		// window.draw( border_bar );
 		// border_bar.setPosition( { 0, 0 } );
+
+
 		window.display();
 	}
 }

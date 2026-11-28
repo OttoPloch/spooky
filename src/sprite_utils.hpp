@@ -68,6 +68,12 @@ static sf::IntRect getSpriteAnimationRect( sf::Sprite& sprite, int frame_width, 
 	return animation_rect;
 }
 
+static void initBackgroundSprite( sf::Sprite& sprite, WindowData& window_data )
+{
+	setSpriteSize( sprite, window_data.frame.size );
+	sprite.setPosition( window_data.frame.position );
+}
+
 static float getRectBorder( sf::FloatRect rect, char side )
 {
 	if ( side == 'l' )
@@ -80,4 +86,10 @@ static float getRectBorder( sf::FloatRect rect, char side )
 		return rect.position.y + rect.size.y;
 
 	return 0;
+}
+
+static void log( sf::Vector2f v, bool new_line = true )
+{
+	std::cout << v.x << ", " << v.y;
+	if (new_line) std::cout << '\n';
 }

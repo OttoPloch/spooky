@@ -220,7 +220,9 @@ int main()
 
 
 
-		player.move( { player_data.player_velocity.x, player_data.player_velocity.y / y_slope } );
+		float y_pos_percent = player.getPosition().y / window_view.getSize().y;
+
+		player.move( { player_data.player_velocity.x * y_pos_percent, player_data.player_velocity.y * y_pos_percent } );
 
 		player.setPosition( { std::max( player.getPosition().x, background_full.getPosition().x ), std::max( player.getPosition().y, background_full.getPosition().y ) } );
 		player.setPosition( { std::min( getSpriteBorder( player, 'l' ), getSpriteBorder( background_full, 'r' ) - getSpriteSize( player ).x ), std::min( getSpriteBorder( player, 't' ), getSpriteBorder( background_full, 'b' ) - getSpriteSize( player ).y ) } );
@@ -229,7 +231,6 @@ int main()
 
 		player.setTextureRect( getSpriteAnimationRect( player, 8, 12, player_data.player_velocity, player_data.player_animation_length ) );
 
-		float y_pos_percent = player.getPosition().y / window_view.getSize().y;
 		
 		setSpriteSize( player, { 50 * y_pos_percent, 75 * y_pos_percent } );
 

@@ -4,9 +4,21 @@
 #include "sprite_utils.hpp"
 #include "game_data.hpp"
 #include "asset_manager.hpp"
+#include <algorithm>
 
-AssetManager assets;
 WindowData window_data;
+
+void changeLevel( int new_level, char direction, WindowData& window_data, Player& player )
+{
+	if ( direction == 'l' )
+		player.player_sprite.setPosition( { getRectBorder( window_data.frame, 'r' ) - getSpriteSize( player.player_sprite ).x, player.player_sprite.getPosition().y } );
+	else if ( direction == 'r' )
+		player.player_sprite.setPosition( { getRectBorder( window_data.frame, 'l' ), player.player_sprite.getPosition().y } );
+	else
+		std::cerr << "ERROR: invalid direction '" << direction << "' when trying to change level.\n";
+
+	player.footprints.clear();
+}
 
 void handleEvents( sf::RenderWindow& window, Player& player )
 {
@@ -58,25 +70,46 @@ int main()
 	window.setView( window_data.window_view );
 	window.setFramerateLimit( 60 );
 
-	sf::RectangleShape border_bar( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), window_data.window_view.getSize().y } );
-	border_bar.setFillColor( sf::Color::Black );
-	border_bar.setPosition( { 0, 0 } );
+	AssetManager assets( window_data );
 
-
-
-	levels[0] = std::make_unique<Level>( 1.6, true );
-
-	initBackgroundSprite( levels[0]->objects[0].emplace_back( sf::Sprite( *assets.get( "base" ) ) ), window_data );	
-	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) ), window_data );
-	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "window" ) ) ), window_data );
-	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "pot" ) ) ), window_data );
-
-	int curr_level = 0;
+	// sf::RectangleShape border_bar( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), window_data.window_view.getSize().y } );
+	// border_bar.setFillColor( sf::Color::Black );
+	// border_bar.setPosition( { 0, 0 } );
 
 	Player player( window_data );
 
+
+
+	int curr_level = 0;
+
+	levels[0] = std::make_unique<Level>( 1.6, true );
+	initBackgroundSprite( levels[0]->objects[0].emplace_back( sf::Sprite( *assets.get( "full" ) ) ), window_data, "", assets );	
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) ), window_data, "", assets );
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "window" ) ) ), window_data, "", assets );
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "pot" ) ) ), window_data, "", assets );
+	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "pool" ) ) ), window_data, "", assets );
+	initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "bush" ) ) ), window_data, "bush", assets );
+	initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "leaves" ) ) ), window_data, "leaves", assets );
+
+	levels[1] = std::make_unique<Level>( 1.6, true );
+	// initBackgroundSprite( levels[1]->objects[0].emplace_back( sf::Sprite( *assets.get( "full" ) ) ), window_data, "", assets );
+	initBackgroundSprite( levels[1]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) ), window_data, "", assets );
+
 	while ( window.isOpen() )
 	{
+
+		if (sf::Keyboard::isKeyPressed( sf::Keyboard::Key::G ) )
+		{
+			curr_level = 1;
+			changeLevel( curr_level, 'l', window_data, player );
+		}
+		if (sf::Keyboard::isKeyPressed( sf::Keyboard::Key::P ) )
+		{
+			curr_level = 0;
+			changeLevel( curr_level, 'r', window_data, player );
+		}
+
+
 		handleEvents( window, player );
 
 		player.update( *levels[curr_level] );
@@ -87,23 +120,39 @@ int main()
 
 
 
-		bool has_drawn_player = false;
-		for ( auto& entry : levels[curr_level]->objects )
+		for ( int z = 0; z <= 10; z++ )
 		{
-			if ( !has_drawn_player && entry.first >= player.player_z )
+			std::vector<sf::Sprite*> sprites_to_draw;
+			for (auto& s : levels[curr_level]->objects[z])
+				sprites_to_draw.emplace_back( &s );
+
+			if ( z != player.player_z )
 			{
-				player.draw( window );
-				has_drawn_player = true;
+				for ( auto s : sprites_to_draw )
+					window.draw( *s );
 			}
-			
-			for ( auto& s : entry.second )
-				window.draw( s );
+			else
+			{
+				sprites_to_draw.emplace_back( &player.player_sprite );
+
+				std::sort( sprites_to_draw.begin(), sprites_to_draw.end(), [](sf::Sprite* a, sf::Sprite* b){
+					return getSpriteBorder( *a, 'b' ) < getSpriteBorder( *b, 'b' );
+				});	
+
+				player.drawFootprints( window );
+
+				for ( auto s : sprites_to_draw )
+					window.draw( *s );
+			}
 		}
+
+
 
 		// window.draw( border_bar );
 		// border_bar.setPosition( { static_cast<float>( window_data.window_view.getSize().x * (7./8) ), 0 } );
 		// window.draw( border_bar );
 		// border_bar.setPosition( { 0, 0 } );
+
 
 
 		window.display();

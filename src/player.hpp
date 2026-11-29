@@ -10,9 +10,12 @@ public:
 
 	void update( Level& curr_level );
 
-	void draw( sf::RenderWindow& window );
+	void drawFootprints( sf::RenderWindow& window );
 
 	sf::Vector2f player_base_size;
+
+	sf::Texture player_texture;
+	sf::Sprite player_sprite;
 
 	float player_speed;
 	sf::Vector2f player_velocity;
@@ -28,7 +31,4 @@ private:
 	void updateFootprints();
 
 	const WindowData& window_data;
-
-	sf::Texture player_texture;
-	sf::Sprite player_sprite;
 };

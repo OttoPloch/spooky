@@ -69,10 +69,9 @@ void Player::update( Level& curr_level )
 		// player_sprite.move( { -std::fmod( player_sprite.getPosition().x, snap_size ), -std::fmod( player_sprite.getPosition().y, snap_size ) } );
 }
 
-void Player::draw( sf::RenderWindow& window )
+void Player::drawFootprints( sf::RenderWindow& window )
 {
 	for (auto& fp : footprints) window.draw( fp );
-	window.draw( player_sprite );
 }
 
 void Player::updateFootprints()

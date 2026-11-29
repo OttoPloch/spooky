@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include "game_data.hpp"
+#include "asset_manager.hpp"
 
 static void setSpriteSize( sf::Sprite& sprite, sf::Vector2f desired_size )
 {
@@ -68,10 +69,18 @@ static sf::IntRect getSpriteAnimationRect( sf::Sprite& sprite, int frame_width, 
 	return animation_rect;
 }
 
-static void initBackgroundSprite( sf::Sprite& sprite, WindowData& window_data )
+static void initBackgroundSprite( sf::Sprite& sprite, WindowData& window_data, std::string texture_name, AssetManager& assets )
 {
-	setSpriteSize( sprite, window_data.frame.size );
-	sprite.setPosition( window_data.frame.position );
+	if ( texture_name == "" || assets.positions.find( texture_name ) == assets.positions.end() )
+	{
+		setSpriteSize( sprite, window_data.frame.size );
+		sprite.setPosition( window_data.frame.position );
+	}
+	else
+	{
+		sprite.setScale( { window_data.frame.size.x / 4000, window_data.frame.size.y / 3000 } );
+		sprite.setPosition( assets.positions.find( texture_name )->second );
+	}
 }
 
 static float getRectBorder( sf::FloatRect rect, char side )

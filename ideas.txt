@@ -1,0 +1,57 @@
+- Game is 2nd person POV (coincedental, just neat)
+- player is "redacted" black rectangle, kind of a cheap
+  choice but it adds mystery and spooky.
+- basically, the player is the leader of a cult that thinks
+  the POV character will be "evil" in the future so they plan
+  to kill them. This planning is implied by the packet sniffer and such.
+	- dont explicitly explain any of this in the game, just context for other ideas.
+- levels go in a circle, can wrap around the whole house (how neat)
+- vibe is simplistic, somewhat retro UI/UX. Kind of like the ROAM0120 menus.
+- minimalistic sounds
+
+
+in order of gameplay:
+
+- menu or boot straight into the game
+- Cutscene: approach door, try to open it.
+  |
+  |- bend down (out of frame), then come up and cover the frame in black
+  |    |
+  |     - eye jumpscare-ish, pupil moves around, blinks, leaves door
+  |
+   - cutscene over, gameplay begins
+- start at L_0, center.
+- explore L_0 (front door view),
+  L_1 (kitchen window facing shed area),
+  L_2 (dining room window facing straight out, parallel),
+  L_3 (p_bedroom window),
+  L_-1 (a_bedroom window),
+  L_-2 (pool),
+  L_-3 (bedroom deck view)
+- items to find:
+	- packet sniffer (used to get inside, either reveals code
+	  to get in from sniffed messages, or smth else)
+		- should require some other item like batteries or something
+		  to be able to read the packet sniffer's contents.
+	- batteries for packet sniffer (or equivalent item to read packet sniffer's contents, not decided yet)
+	- cigarretes (extra content)
+	- stick voodoo doll/figurine (extra content, prob put in nook under bush by pool)
+	- tennis ball/dog toy (extra content)
+	- more?
+- packet sniffer reveals way to get in through front door.
+- go to front door, unlock.
+- fade to black, transition to inside view, peeking out from hallway (visibly show hallway edge)
+- walk towards front of hallway, transition again to peeking from bedroom door at player in front of hallway.
+
+ENDING:
+- make a sound (e.g. floor creak), detected.
+- tense sfx, camera shake (?)
+- prompt: "Q: Shoot it"
+- timer necessary? don't know what the result would be if time ran out.
+- shot sound, white flash
+- pause
+- The POV character falls to ground, angled view of player
+- cut to player POV, can see gun in hand, pointed down hallway
+- at end of hallway is the person we've been seeing the POV of the whole game.
+- turns gun to player, shoot, cut to black (or white!)
+- credits or back to main menu.

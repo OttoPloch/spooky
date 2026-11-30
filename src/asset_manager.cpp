@@ -11,8 +11,8 @@ AssetManager::AssetManager( WindowData& window_data )
 	textures["bush"] = sf::Texture( "assets/background_bush.png" );
 	textures["leaves"] = sf::Texture( "assets/background_leaves.png" );
 
-	positions["bush"] = { static_cast<float>( 1726./4000 * window_data.frame.size.x ), static_cast<float>( 1732./3000 * window_data.frame.size.y ) };
-	positions["leaves"] = { static_cast<float>( 636./4000 * window_data.frame.size.x ), static_cast<float>( 2148./3000 * window_data.frame.size.y ) };
+	positions["bush"] = { 1726.f/4000 * window_data.frame.size.x, 1732.f/3000 * window_data.frame.size.y };
+	positions["leaves"] = { 636.f/4000 * window_data.frame.size.x, 2148.f/3000 * window_data.frame.size.y };
 
 	for ( auto& p : positions )
 		p.second.x += window_data.frame.position.x;

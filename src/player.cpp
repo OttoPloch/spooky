@@ -8,13 +8,13 @@ std::array<sf::Vector2f, 8> generateEllipse( sf::Vector2f center, sf::Vector2f s
 	sf::Vector2f tl( center.x - size.x / 2., center.y - size.y / 2. );
 
 	ellipse[0] = { tl.x, center.y };
-	ellipse[1] = { static_cast<float>( tl.x + size.x / 4. ), static_cast<float>( center.y - size.y / 2.5 ) };
-	ellipse[2] = { static_cast<float>( tl.x + size.x / 2 ), static_cast<float>( center.y - size.y / 2. ) };
-	ellipse[3] = { static_cast<float>( tl.x + size.x * 3./4 ), static_cast<float>( center.y - size.y / 2.5 ) };
+	ellipse[1] = { tl.x + size.x / 4.f, center.y - size.y / 2.5f };
+	ellipse[2] = { tl.x + size.x / 2.f, center.y - size.y / 2.f };
+	ellipse[3] = { tl.x + size.x * 3.f/4, center.y - size.y / 2.5f };
 	ellipse[4] = { tl.x + size.x, center.y };
-	ellipse[5] = { static_cast<float>( ellipse[3].x ), static_cast<float>( center.y + size.y / 2.5 ) };
-	ellipse[6] = { static_cast<float>( ellipse[2].x ), static_cast<float>( center.y + size.y / 2. ) };
-	ellipse[7] = { static_cast<float>( ellipse[1].x ), static_cast<float>( center.y + size.y / 2.5 ) };
+	ellipse[5] = { ellipse[3].x, center.y + size.y / 2.5f };
+	ellipse[6] = { ellipse[2].x, center.y + size.y / 2.f };
+	ellipse[7] = { ellipse[1].x, center.y + size.y / 2.5f };
 
 	return ellipse;
 }
@@ -106,8 +106,8 @@ void Player::updateFootprints( float dt )
 	footprint_timer = footprint_cooldown;
 
 	sf::Vector2f fp_size = getSpriteSize( player_sprite );
-	fp_size.x *= (1.5/player_sprite.getTexture().getSize().x);
-	fp_size.y *= (1./player_sprite.getTexture().getSize().y);
+	fp_size.x *= (2./player_sprite.getTexture().getSize().x);
+	fp_size.y *= (.8/player_sprite.getTexture().getSize().y);
 
 	sf::Vector2f fp_offset( 0, 0 );
 
@@ -128,7 +128,7 @@ void Player::updateFootprints( float dt )
 		new_fp.setPoint( i, fp_points[i] );
 	new_fp.setFillColor( sf::Color( 45, 45, 57, 95 ) );
 	new_fp.setOrigin( { fp_size.x / 2.f, fp_size.y / 2.f } );
-	new_fp.setPosition( { getSpriteCenter( player_sprite ).x + fp_offset.x, static_cast<float>( getSpriteBorder( player_sprite, 'b' ) - getSpriteSize( player_sprite ).y * (1./5) + fp_offset.y ) } );
+	new_fp.setPosition( { getSpriteCenter( player_sprite ).x + fp_offset.x, getSpriteBorder( player_sprite, 'b' ) - getSpriteSize( player_sprite ).y * (1.f/5) + fp_offset.y } );
 
 	footprints.emplace_back( new_fp );
 }

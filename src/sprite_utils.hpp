@@ -40,7 +40,7 @@ static float getSpriteBorder( sf::Sprite& sprite, char side )
 
 static sf::Vector2f getSpriteCenter( sf::Sprite& sprite )
 {
-	return { static_cast<float>( sprite.getGlobalBounds().position.x + sprite.getGlobalBounds().size.x / 2. ), static_cast<float>( sprite.getGlobalBounds().position.y + sprite.getGlobalBounds().size.y / 2. ) };	
+	return { sprite.getGlobalBounds().position.x + sprite.getGlobalBounds().size.x / 2.f, sprite.getGlobalBounds().position.y + sprite.getGlobalBounds().size.y / 2.f };	
 }
 
 static sf::IntRect getSpriteAnimationRect( sf::Sprite& sprite, int frame_width, int frame_height, sf::Vector2f sprite_velocity, float animation_length )

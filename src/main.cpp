@@ -66,7 +66,7 @@ int main()
 	window_data.window_style = sf::Style::Default;
 	window_data.window_state = sf::State::Windowed;
 	window_data.window_view = sf::View( sf::FloatRect( { 0, 0 }, { 1920, 1080 } ) );
-	window_data.frame = sf::FloatRect( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), 0 }, { static_cast<float>( window_data.window_view.getSize().y*(4./3) ), window_data.window_view.getSize().y } );
+	window_data.frame = sf::FloatRect( { window_data.window_view.getSize().x * (1.f/8), 0 }, { window_data.window_view.getSize().y*(4.f/3), window_data.window_view.getSize().y } );
 
 	sf::RenderWindow window( window_data.video_mode, window_data.window_title, window_data.window_style, window_data.window_state );
 	window.setView( window_data.window_view );
@@ -74,7 +74,7 @@ int main()
 
 	AssetManager assets( window_data );
 
-	// sf::RectangleShape border_bar( { static_cast<float>( window_data.window_view.getSize().x * (1./8) ), window_data.window_view.getSize().y } );
+	// sf::RectangleShape border_bar( { window_data.window_view.getSize().x * (1.f/8) ), window_data.window_view.getSize().y } );
 	// border_bar.setFillColor( sf::Color::Black );
 	// border_bar.setPosition( { 0, 0 } );
 
@@ -153,7 +153,7 @@ int main()
 
 
 		// window.draw( border_bar );
-		// border_bar.setPosition( { static_cast<float>( window_data.window_view.getSize().x * (7./8) ), 0 } );
+		// border_bar.setPosition( { window_data.window_view.getSize().x * (7.f/8) ), 0 } );
 		// window.draw( border_bar );
 		// border_bar.setPosition( { 0, 0 } );
 

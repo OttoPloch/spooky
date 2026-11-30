@@ -59,6 +59,8 @@ void handleEvents( sf::RenderWindow& window, Player& player )
 
 int main()
 {
+	sf::Clock dt_clock;
+
 	window_data.video_mode = sf::VideoMode( { 1600, 900 } );
 	window_data.window_title = "does it need a title?";
 	window_data.window_style = sf::Style::Default;
@@ -82,7 +84,7 @@ int main()
 
 	int curr_level = 0;
 
-	levels[0] = std::make_unique<Level>( 1.6, true );
+	levels[0] = std::make_unique<Level>( 2.6, true );
 	initBackgroundSprite( levels[0]->objects[0].emplace_back( sf::Sprite( *assets.get( "full" ) ) ), window_data, "", assets );	
 	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) ), window_data, "", assets );
 	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "window" ) ) ), window_data, "", assets );
@@ -97,6 +99,8 @@ int main()
 
 	while ( window.isOpen() )
 	{
+		float dt = dt_clock.restart().asSeconds();
+
 
 		if (sf::Keyboard::isKeyPressed( sf::Keyboard::Key::G ) )
 		{
@@ -112,7 +116,7 @@ int main()
 
 		handleEvents( window, player );
 
-		player.update( *levels[curr_level] );
+		player.update( *levels[curr_level], dt );
 
 	
 

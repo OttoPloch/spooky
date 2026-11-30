@@ -1,7 +1,25 @@
 #include "player.hpp"
 #include "sprite_utils.hpp"
 
-Player::Player( const WindowData& window_data ): window_data( window_data ), player_texture( "assets/player_black.png" ), player_sprite( player_texture )
+std::array<sf::Vector2f, 8> generateEllipse( sf::Vector2f center, sf::Vector2f size )
+{
+	std::array<sf::Vector2f, 8> ellipse;
+
+	sf::Vector2f tl( center.x - size.x / 2., center.y - size.y / 2. );
+
+	ellipse[0] = { tl.x, center.y };
+	ellipse[1] = { static_cast<float>( tl.x + size.x / 4. ), static_cast<float>( center.y - size.y / 2.5 ) };
+	ellipse[2] = { static_cast<float>( tl.x + size.x / 2 ), static_cast<float>( center.y - size.y / 2. ) };
+	ellipse[3] = { static_cast<float>( tl.x + size.x * 3./4 ), static_cast<float>( center.y - size.y / 2.5 ) };
+	ellipse[4] = { tl.x + size.x, center.y };
+	ellipse[5] = { static_cast<float>( ellipse[3].x ), static_cast<float>( center.y + size.y / 2.5 ) };
+	ellipse[6] = { static_cast<float>( ellipse[2].x ), static_cast<float>( center.y + size.y / 2. ) };
+	ellipse[7] = { static_cast<float>( ellipse[1].x ), static_cast<float>( center.y + size.y / 2.5 ) };
+
+	return ellipse;
+}
+
+Player::Player( const WindowData& window_data ): window_data( window_data ), player_texture( "assets/player_black.png" ), player_sprite( player_texture ), footprint_cooldown( .6 )
 {
 	player_base_size = { 50, 50*(14./8) };
 
@@ -15,9 +33,12 @@ Player::Player( const WindowData& window_data ): window_data( window_data ), pla
 	player_boost_strength = 8;
 
 	player_z = 5;
+
+	footprint_timer = footprint_cooldown;
+	which_foot = FOOT::LEFT;
 }
 
-void Player::update( Level& curr_level )
+void Player::update( Level& curr_level, float dt )
 {
 		sf::Vector2f new_velocity( 0, 0 );
 		if ( sf::Keyboard::isKeyPressed( sf::Keyboard::Key::W ) )
@@ -58,11 +79,9 @@ void Player::update( Level& curr_level )
 
 
 
-		// player_sprite.setTextureRect( getSpriteAnimationRect( player_sprite, 8, 16, player_velocity, player_animation_length ) );
-
 		setSpriteSize( player_sprite, sf::Vector2f( player_base_size.x * curr_level.base_player_scale * y_pos_percent, player_base_size.y * curr_level.base_player_scale * y_pos_percent ) );
-
-		updateFootprints();
+		
+		updateFootprints( dt );
 
 		// TEMP, thought this would look cool. like redacted
 		// float snap_size = 1;
@@ -74,20 +93,43 @@ void Player::drawFootprints( sf::RenderWindow& window )
 	for (auto& fp : footprints) window.draw( fp );
 }
 
-void Player::updateFootprints()
+void Player::updateFootprints( float dt )
 {
-	if ( player_velocity.length() > MIN_VEL_TO_NOT_BE_IDLE && std::fmod( GAME_CLOCK.getElapsedTime().asSeconds(), player_animation_length / 6 ) < .02 )
-	{
-		float fp_offset;
-		if ( std::fmod( GAME_CLOCK.getElapsedTime().asSeconds(), player_animation_length / 2. ) < .02 )
-			fp_offset = -5;
-		else
-			fp_offset = 1;
+	footprint_timer -= dt;
 
-			sf::RectangleShape new_fp( { 6, 4 } );
-			new_fp.setFillColor( sf::Color( 5, 5, 7, 55 ) );
-			new_fp.setPosition( { getSpriteCenter( player_sprite ).x + fp_offset, getSpriteBorder( player_sprite, 'b' ) - 15 } );
+	if ( player_velocity.length() < MIN_VEL_TO_NOT_BE_IDLE )
+		return;
 
-			footprints.emplace_back( new_fp );
-		}
+	if ( footprint_timer > 0 )
+		return;
+
+	footprint_timer = footprint_cooldown;
+
+	sf::Vector2f fp_size = getSpriteSize( player_sprite );
+	fp_size.x *= (1.5/player_sprite.getTexture().getSize().x);
+	fp_size.y *= (1./player_sprite.getTexture().getSize().y);
+
+	sf::Vector2f fp_offset( 0, 0 );
+
+	if ( std::abs( player_velocity.x ) > std::abs( player_velocity.y ) )
+		( which_foot == FOOT::LEFT ) ? fp_offset.y = -fp_size.y : fp_offset.y = fp_size.y;
+	else
+		( which_foot == FOOT::RIGHT ) ? fp_offset.x = -fp_size.x : fp_offset.x = fp_size.x;
+
+	if ( which_foot == FOOT::LEFT )
+		which_foot = FOOT::RIGHT;
+	else
+		which_foot = FOOT::LEFT;
+
+	std::array<sf::Vector2f, 8> fp_points = generateEllipse( { 0, 0 }, fp_size );
+	sf::ConvexShape new_fp( fp_size.x );
+	new_fp.setPointCount( 8 );
+	for ( int i = 0; i < 8; i++ )
+		new_fp.setPoint( i, fp_points[i] );
+	new_fp.setFillColor( sf::Color( 45, 45, 57, 95 ) );
+	new_fp.setOrigin( { fp_size.x / 2.f, fp_size.y / 2.f } );
+	new_fp.setPosition( { getSpriteCenter( player_sprite ).x + fp_offset.x, static_cast<float>( getSpriteBorder( player_sprite, 'b' ) - getSpriteSize( player_sprite ).y * (1./5) + fp_offset.y ) } );
+
+	footprints.emplace_back( new_fp );
 }
+

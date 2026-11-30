@@ -3,12 +3,18 @@
 #include "window_data.hpp"
 #include "game_data.hpp"
 
+enum class FOOT
+{
+	LEFT,
+	RIGHT
+};
+
 class Player
 {
 public:
 	Player( const WindowData& window_data );
 
-	void update( Level& curr_level );
+	void update( Level& curr_level, float dt );
 
 	void drawFootprints( sf::RenderWindow& window );
 
@@ -26,9 +32,13 @@ public:
 
 	int player_z;
 
-	std::vector<sf::RectangleShape> footprints;
+	std::vector<sf::ConvexShape> footprints;
 private:
-	void updateFootprints();
+	void updateFootprints( float dt );
 
 	const WindowData& window_data;
+
+	const float footprint_cooldown;
+	float footprint_timer;
+	FOOT which_foot;
 };

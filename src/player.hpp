@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include "window_data.hpp"
 #include "game_data.hpp"
+#include "cute_c2.h"
 
 enum class FOOT
 {
@@ -33,6 +34,10 @@ public:
 	int player_z;
 
 	std::vector<sf::ConvexShape> footprints;
+
+	c2Circle player_collider;
+	// FOR DEBUG PURPOSES
+	sf::CircleShape debug_collider_shape;
 private:
 	void updateFootprints( float dt );
 

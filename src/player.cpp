@@ -1,5 +1,6 @@
 #include "player.hpp"
 #include "sprite_utils.hpp"
+#include "colliders.hpp"
 
 std::array<sf::Vector2f, 8> generateEllipse( sf::Vector2f center, sf::Vector2f size )
 {
@@ -36,6 +37,13 @@ Player::Player( const WindowData& window_data ): window_data( window_data ), pla
 
 	footprint_timer = footprint_cooldown;
 	which_foot = FOOT::LEFT;
+
+	player_collider.r = 50;
+
+	// FOR DEBUG PURPOSES
+	debug_collider_shape.setFillColor( sf::Color::Transparent );
+	debug_collider_shape.setOutlineColor( sf::Color::Green );
+	debug_collider_shape.setOutlineThickness( 1.f );
 }
 
 void Player::update( Level& curr_level, float dt )
@@ -76,6 +84,39 @@ void Player::update( Level& curr_level, float dt )
 
 		player_sprite.setPosition( sf::Vector2f( std::max( player_sprite.getPosition().x, window_data.frame.position.x ), std::max( player_sprite.getPosition().y, window_data.frame.position.y ) ) );
 		player_sprite.setPosition( sf::Vector2f( std::min( getSpriteBorder( player_sprite, 'l' ), getRectBorder( window_data.frame, 'r' ) - getSpriteSize( player_sprite ).x ), std::min( getSpriteBorder( player_sprite, 't' ), getRectBorder( window_data.frame, 'b' ) - getSpriteSize( player_sprite ).y ) ) );
+
+
+
+
+
+
+		player_collider.r = getSpriteSize( player_sprite ).x / 3.f;
+		player_collider.p = { getSpriteCenter( player_sprite ).x, getSpriteBorder( player_sprite, 'b' ) - player_collider.r };
+
+		std::vector<LevelCollider>& level_colliders = curr_level.colliders;
+		for ( auto& c : level_colliders )
+		{
+			c2Manifold m;
+			c2CircletoPolyManifold( player_collider, &c.poly_collider, NULL, &m );
+
+			if ( m.count > 0 )
+			{
+				player_collider.p.x -= m.n.x * m.depths[0];
+				player_collider.p.y -= m.n.y * m.depths[0];
+			}
+		}
+
+		player_sprite.setPosition( { player_collider.p.x - getSpriteSize( player_sprite ).x / 2.f, player_collider.p.y + player_collider.r - getSpriteSize( player_sprite ).y } );
+
+		// FOR DEBUG PURPOSES
+		debug_collider_shape.setRadius( player_collider.r );
+		debug_collider_shape.setOrigin( { player_collider.r, player_collider.r } );
+		debug_collider_shape.setPosition( { player_collider.p.x, player_collider.p.y } );
+
+
+
+
+
 
 
 

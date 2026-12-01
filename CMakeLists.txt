@@ -18,6 +18,7 @@ add_executable(app
 	src/player.cpp
 	src/game_data.cpp
 	src/asset_manager.cpp
+	src/colliders.cpp
 )
 
 target_compile_features(app PRIVATE cxx_std_17)

@@ -26,7 +26,7 @@ void changeLevel( int new_level, char direction, WindowData& window_data, Player
 	player.footprints.clear();
 }
 
-void handleEvents( sf::RenderWindow& window, Player& player )
+void handleEvents( sf::RenderWindow& window, Player& player, bool& draw_debug, bool& edit_mode, bool& clicked, std::vector<sf::CircleShape>& edit_points )
 {
 	while ( const std::optional event = window.pollEvent() )
 	{
@@ -36,6 +36,9 @@ void handleEvents( sf::RenderWindow& window, Player& player )
 			window.setView( window_data.window_view );
 		if ( const auto keyPressed = event->getIf<sf::Event::KeyPressed>() )
 		{
+			if ( !window.hasFocus() )
+				continue;
+
 			if ( keyPressed->code == sf::Keyboard::Key::F11 )
 			{
 				if ( window_data.window_state == sf::State::Windowed ) window_data.window_state = sf::State::Fullscreen;
@@ -46,6 +49,19 @@ void handleEvents( sf::RenderWindow& window, Player& player )
 
 				window.create( used_vm, window_data.window_title, window_data.window_style, window_data.window_state );
 				window.setFramerateLimit( 60 );
+			}
+			else if ( keyPressed->code == sf::Keyboard::Key::F1 )
+				// FOR DEBUG PURPOSES
+				draw_debug = !draw_debug;
+			else if ( keyPressed->code == sf::Keyboard::Key::F2 )
+			{
+				if ( draw_debug )
+					edit_mode = !edit_mode;
+			}
+			else if ( keyPressed->code == sf::Keyboard::Key::Backspace )
+			{
+				if ( edit_points.size() > 0 )
+					edit_points.pop_back();
 			}
 			else if ( keyPressed->code == sf::Keyboard::Key::Escape )
 			{
@@ -60,6 +76,10 @@ void handleEvents( sf::RenderWindow& window, Player& player )
 				}
 			}
 		}
+		if ( window.hasFocus() && event->is<sf::Event::MouseButtonPressed>() )
+		{
+			clicked = true;
+		}	
 	}
 }
 
@@ -86,7 +106,11 @@ int main()
 
 	Player player( window_data );
 
+	// FOR DEBUG PURPOSES
+	bool draw_debug = false;
 
+	bool edit_mode = false;
+	std::vector<sf::CircleShape> edit_points;
 
 	int curr_level = 0;
 
@@ -98,6 +122,85 @@ int main()
 	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "pool" ) ) ), window_data, "", assets );
 	initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "bush" ) ) ), window_data, "bush", assets );
 	initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "leaves" ) ) ), window_data, "leaves", assets );
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 352.5, 1017 },
+		{ 394.5, 1012.5 },
+		{ 400.5, 1078.5 },
+		{ 346.5, 1078.5 }
+	} ) ); // RECEIVER
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 1677, 981 },
+		{ 1536, 832.5 },
+		{ 1683, 844.5 }
+	} ) ); // POT WALL
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 1689, 756 },
+		{ 1123.5, 705 },
+		{ 981, 564 },
+		{ 1743, 637.5 }
+	} ) ); // FIELD
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 477, 826.5 },
+		{ 522, 823.5 },
+		{ 567, 798 }
+	} ) ); // POOL POT
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 520.5, 814.5 },
+		{ 538.5, 843 },
+		{ 597, 850.5 },
+		{ 702, 850.5 },
+		{ 886.5, 808.5 },
+		{ 939, 775.5 },
+		{ 894, 693 }
+	} ) ); // BIG BUSH
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 916.5, 750 },
+		{ 997.5, 745.5 },
+		{ 885, 696 }
+	} ) ); // POOL CREVICE
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 973.5, 738 },
+		{ 1012.5, 766.5 },
+		{ 1074, 766.5 },
+		{ 1107, 754.5 },
+		{ 1056, 727.5 },
+		{ 984, 703.5 }
+	} ) ); // AVERAGE BUSH
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 1123.5, 700.5 },
+		{ 1003.5, 657 },
+		{ 1105.5, 645 }
+	} ) ); // FIELD TWO
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 981, 703.5 },
+		{ 889.5, 673.5 },
+		{ 795, 681 },
+		{ 651, 676.5 },
+		{ 504, 694.5 },
+		{ 604.5, 795 }
+	} ) ); // POOL PT. ONE
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 447, 697.5 },
+		{ 507, 693 },
+		{ 598.5, 783 },
+		{ 478.5, 820.5 }
+	} ) ); // POOL PT. TWO
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 1009.5, 655.5 },
+		{ 795, 621 },
+		{ 913.5, 552 }
+	} ) ); // BEHIND POOL PT. ONE
+	levels[0]->colliders.push_back( LevelCollider( {
+		{ 817.5, 616.5 },
+		{ 766.5, 630 },
+		{ 640.5, 642 },
+		{ 547.5, 645 },
+		{ 456, 655.5 },
+		{ 228, 615 },
+		{ 294, 526.5 }
+	} ) ); // BEHIND POOL PT. TWO
+
+
 
 	levels[1] = std::make_unique<Level>( 1.6, true );
 	// initBackgroundSprite( levels[1]->objects[0].emplace_back( sf::Sprite( *assets.get( "full" ) ) ), window_data, "", assets );
@@ -105,45 +208,9 @@ int main()
 
 
 
-
-
-	// TINY C2 STUFF
-	sf::CircleShape circ( 50 );
-	circ.setOrigin( { 50, 50 } );
-	circ.setPosition(static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)));
-	circ.setFillColor(sf::Color::Transparent);
-	circ.setOutlineColor(sf::Color(55, 255, 65));
-	circ.setOutlineThickness(2);
-
-	sf::ConvexShape conv;
-	conv.setPointCount( 5 );
-	conv.setPoint( 0, { 100, 100 } );
-	conv.setPoint( 1, { 200, 100 } );
-	conv.setPoint( 2, { 250, 200 } );
-	conv.setPoint( 3, { 150, 200 } );
-	conv.setPoint( 4, { 100, 150 } );
-	conv.setFillColor(sf::Color::Transparent);
-	conv.setOutlineColor(sf::Color(255, 155, 155));
-	conv.setOutlineThickness(3);
-
-	c2Circle c;
-	c.p = {0, 0};
-	c.r = 50;
-
-	c2Poly poly;
-	poly.count = 5;
-	poly.verts[0] = SF_to_c2_vec(conv.getPoint(0));
-	poly.verts[1] = SF_to_c2_vec(conv.getPoint(1));
-	poly.verts[2] = SF_to_c2_vec(conv.getPoint(2));
-	poly.verts[3] = SF_to_c2_vec(conv.getPoint(3));
-	poly.verts[4] = SF_to_c2_vec(conv.getPoint(4));
-	c2MakePoly(&poly);
-    ////////////////
-
-
-
 	while ( window.isOpen() )
 	{
+		bool clicked = false;
 		float dt = dt_clock.restart().asSeconds();
 
 		// TEMP
@@ -159,32 +226,12 @@ int main()
 		}
 		///////
 
-		handleEvents( window, player );
+		handleEvents( window, player, draw_debug, edit_mode, clicked, edit_points );
 
 		player.update( *levels[curr_level], dt );
 
 
 
-
-
-		// TINY C2 STUFF
-		sf::Vector2f mouse_view_position = static_cast<sf::Vector2f>( sf::Mouse::getPosition( window ) );
-		mouse_view_position = { mouse_view_position.x / static_cast<float>( window.getSize().x ), mouse_view_position.y / static_cast<float>( window.getSize().y ) };
-		mouse_view_position = { mouse_view_position.x * window_data.window_view.getSize().x, mouse_view_position.y * window_data.window_view.getSize().y };
-
-		c.p = SF_to_c2_vec( mouse_view_position );
-
-		c2Manifold m;
-		c2CircletoPolyManifold(c, &poly, NULL, &m);
-
-		if ( m.count > 0 )
-		{
-			c.p.x -= m.n.x * m.depths[0];
-			c.p.y -= m.n.y * m.depths[0];
-		}
-
-		circ.setPosition( { c.p.x, c.p.y } );
-		////////////////
 
 
 
@@ -225,13 +272,51 @@ int main()
 		// border_bar.setPosition( { 0, 0 } );
 
 
+		// FOR DEBUG PURPOSES
+		if ( draw_debug )
+		{
+			window.draw( player.debug_collider_shape );
 
-		// TINY C2 STUFF
-		window.draw(conv);
-		window.draw(circ);
-		////////////////
+			std::vector<LevelCollider>& level_colliders = levels[curr_level]->colliders;
+			for( auto& c : level_colliders )
+				window.draw( c.debug_collider_shape );
+
+			if ( edit_mode )
+			{
+				if ( clicked )
+				{
+					sf::CircleShape circ( 5.f );
+					circ.setOrigin( { 5.f, 5.f } );
+					circ.setFillColor( sf::Color::Blue );
+
+					sf::Vector2f mouse_view_position = static_cast<sf::Vector2f>( sf::Mouse::getPosition( window ) );
+					mouse_view_position = { mouse_view_position.x / static_cast<float>( window.getSize().x ), mouse_view_position.y / static_cast<float>( window.getSize().y ) };
+					mouse_view_position = { mouse_view_position.x * window_data.window_view.getSize().x, mouse_view_position.y * window_data.window_view.getSize().y };
+					circ.setPosition( mouse_view_position );
+
+					edit_points.emplace_back( circ );
+				}
+
+				for ( auto& c : edit_points )
+					window.draw( c );	
+			}
+		}
 
 		window.display();
+	}
+
+	if ( edit_points.size() > 0 )
+	{
+		std::cout << "\n\n{\n";
+
+		for( auto itr = edit_points.begin(); itr != edit_points.end(); itr++ )
+		{
+			std::cout << "		{ " << itr->getPosition().x << ", " << itr->getPosition().y << " }";
+			if (itr != edit_points.end() - 1 ) std::cout << ',';
+			std::cout << '\n';
+		}
+
+		std::cout << "}\n\n";
 	}
 }
 

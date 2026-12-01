@@ -2,6 +2,7 @@
 #include <iostream>
 #include "game_data.hpp"
 #include "asset_manager.hpp"
+#include "cute_c2.h"
 
 static void setSpriteSize( sf::Sprite& sprite, sf::Vector2f desired_size )
 {
@@ -101,4 +102,9 @@ static void log( sf::Vector2f v, bool new_line = true )
 {
 	std::cout << v.x << ", " << v.y;
 	if (new_line) std::cout << '\n';
+}
+
+static c2v SF_to_c2_vec( sf::Vector2f sf_vec )
+{
+	return { sf_vec.x, sf_vec.y };
 }

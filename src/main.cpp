@@ -1,10 +1,16 @@
 #include <SFML/Graphics.hpp>
+#include <SFML/Graphics/CircleShape.hpp>
+#include <SFML/Graphics/ConvexShape.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <iostream>
 #include "player.hpp"
 #include "sprite_utils.hpp"
 #include "game_data.hpp"
 #include "asset_manager.hpp"
 #include <algorithm>
+
+#define CUTE_C2_IMPLEMENTATION
+#include "cute_c2.h"
 
 WindowData window_data;
 
@@ -97,11 +103,50 @@ int main()
 	// initBackgroundSprite( levels[1]->objects[0].emplace_back( sf::Sprite( *assets.get( "full" ) ) ), window_data, "", assets );
 	initBackgroundSprite( levels[1]->objects[10].emplace_back( sf::Sprite( *assets.get( "receiver" ) ) ), window_data, "", assets );
 
+
+
+
+
+	// TINY C2 STUFF
+	sf::CircleShape circ( 50 );
+	circ.setOrigin( { 50, 50 } );
+	circ.setPosition(static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)));
+	circ.setFillColor(sf::Color::Transparent);
+	circ.setOutlineColor(sf::Color(55, 255, 65));
+	circ.setOutlineThickness(2);
+
+	sf::ConvexShape conv;
+	conv.setPointCount( 5 );
+	conv.setPoint( 0, { 100, 100 } );
+	conv.setPoint( 1, { 200, 100 } );
+	conv.setPoint( 2, { 250, 200 } );
+	conv.setPoint( 3, { 150, 200 } );
+	conv.setPoint( 4, { 100, 150 } );
+	conv.setFillColor(sf::Color::Transparent);
+	conv.setOutlineColor(sf::Color(255, 155, 155));
+	conv.setOutlineThickness(3);
+
+	c2Circle c;
+	c.p = {0, 0};
+	c.r = 50;
+
+	c2Poly poly;
+	poly.count = 5;
+	poly.verts[0] = SF_to_c2_vec(conv.getPoint(0));
+	poly.verts[1] = SF_to_c2_vec(conv.getPoint(1));
+	poly.verts[2] = SF_to_c2_vec(conv.getPoint(2));
+	poly.verts[3] = SF_to_c2_vec(conv.getPoint(3));
+	poly.verts[4] = SF_to_c2_vec(conv.getPoint(4));
+	c2MakePoly(&poly);
+    ////////////////
+
+
+
 	while ( window.isOpen() )
 	{
 		float dt = dt_clock.restart().asSeconds();
 
-
+		// TEMP
 		if (sf::Keyboard::isKeyPressed( sf::Keyboard::Key::G ) )
 		{
 			curr_level = 1;
@@ -112,17 +157,39 @@ int main()
 			curr_level = 0;
 			changeLevel( curr_level, 'r', window_data, player );
 		}
-
+		///////
 
 		handleEvents( window, player );
 
 		player.update( *levels[curr_level], dt );
 
-	
+
+
+
+
+		// TINY C2 STUFF
+		sf::Vector2f mouse_view_position = static_cast<sf::Vector2f>( sf::Mouse::getPosition( window ) );
+		mouse_view_position = { mouse_view_position.x / static_cast<float>( window.getSize().x ), mouse_view_position.y / static_cast<float>( window.getSize().y ) };
+		mouse_view_position = { mouse_view_position.x * window_data.window_view.getSize().x, mouse_view_position.y * window_data.window_view.getSize().y };
+
+		c.p = SF_to_c2_vec( mouse_view_position );
+
+		c2Manifold m;
+		c2CircletoPolyManifold(c, &poly, NULL, &m);
+
+		if ( m.count > 0 )
+		{
+			c.p.x -= m.n.x * m.depths[0];
+			c.p.y -= m.n.y * m.depths[0];
+		}
+
+		circ.setPosition( { c.p.x, c.p.y } );
+		////////////////
+
+
+
 
 		window.clear( sf::Color( 205, 155, 55 ) );
-
-
 
 		for ( int z = 0; z <= 10; z++ )
 		{
@@ -158,6 +225,11 @@ int main()
 		// border_bar.setPosition( { 0, 0 } );
 
 
+
+		// TINY C2 STUFF
+		window.draw(conv);
+		window.draw(circ);
+		////////////////
 
 		window.display();
 	}

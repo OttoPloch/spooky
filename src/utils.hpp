@@ -3,6 +3,8 @@
 #include "game_data.hpp"
 #include "asset_manager.hpp"
 #include "cute_c2.h"
+#include <cstdint>
+#include <random>
 
 static void setSpriteSize( sf::Sprite& sprite, sf::Vector2f desired_size )
 {
@@ -18,24 +20,22 @@ static sf::Vector2f getSpriteSize( sf::Sprite& sprite)
 
 static float getSpriteBorder( sf::Sprite& sprite, char side )
 {
-	float border = 0;
+  float border = 0;
 
-	sf::Vector2f origin = sprite.getOrigin();
-	sprite.setOrigin( { 0, 0 } );
+  sf::Vector2f tl = sprite.getGlobalBounds().position;
+  sf::Vector2f size = sprite.getGlobalBounds().size;
 
-	 if ( side == 'l' )
-		 border = sprite.getPosition().x;
-	 else if ( side == 'r' )
-		 border = sprite.getPosition().x + sprite.getGlobalBounds().size.x;
-	 else if ( side == 't' )
-		 border = sprite.getPosition().y;
-	 else if ( side == 'b' )
-		 border = sprite.getPosition().y + sprite.getGlobalBounds().size.y;
-	 else
-		 std::cerr << "ERROR cannot get border of sprite with invalid side '" << side << "'.\n";
+	if ( side == 'l' )
+		border = tl.x;
+	else if ( side == 'r' )
+  	border = tl.x + size.x;
+	else if ( side == 't' )
+		border = tl.y;
+	else if ( side == 'b' )
+		border = tl.y + size.y;
+	else
+	  std::cerr << "ERROR cannot get border of sprite with invalid side '" << side << "'.\n";
 
-	sprite.setOrigin( origin );
-	
 	return border;
 }
 
@@ -108,3 +108,4 @@ static c2v SF_to_c2_vec( sf::Vector2f sf_vec )
 {
 	return { sf_vec.x, sf_vec.y };
 }
+

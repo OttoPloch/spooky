@@ -4,10 +4,11 @@
 #include <SFML/Window/Mouse.hpp>
 #include <iostream>
 #include "player.hpp"
-#include "sprite_utils.hpp"
+#include "utils.hpp"
 #include "game_data.hpp"
 #include "asset_manager.hpp"
 #include <algorithm>
+#include "random.hpp"
 
 #define CUTE_C2_IMPLEMENTATION
 #include "cute_c2.h"
@@ -69,12 +70,13 @@ void handleEvents( sf::RenderWindow& window, Player& player, bool& draw_debug, b
 			}
 			else if ( keyPressed->code == sf::Keyboard::Key::LShift )
 			{
-				if ( player.player_boost_cooldown_clock.getElapsedTime().asSeconds() >= player.player_boost_cooldown )
-				{
-					player.player_velocity *= player.player_boost_strength;
-					player.player_boost_cooldown_clock.restart();
-				}
+        player.boost();
 			}
+      else if ( keyPressed->code == sf::Keyboard::Key::C )
+      {
+        // FOR DEBUG PURPOSES
+        player.debug_ignore_collisions = !player.debug_ignore_collisions;
+      }
 		}
 		if ( window.hasFocus() && event->is<sf::Event::MouseButtonPressed>() )
 		{
@@ -86,6 +88,7 @@ void handleEvents( sf::RenderWindow& window, Player& player, bool& draw_debug, b
 int main()
 {
 	sf::Clock dt_clock;
+  Random random;
 
 	window_data.video_mode = sf::VideoMode( { 1600, 900 } );
 	window_data.window_title = "does it need a title?";
@@ -104,7 +107,7 @@ int main()
 	// border_bar.setFillColor( sf::Color::Black );
 	// border_bar.setPosition( { 0, 0 } );
 
-	Player player( window_data );
+	Player player( window_data, random );
 
 	// FOR DEBUG PURPOSES
 	bool draw_debug = false;
@@ -122,6 +125,7 @@ int main()
 	initBackgroundSprite( levels[0]->objects[10].emplace_back( sf::Sprite( *assets.get( "pool" ) ) ), window_data, "", assets );
 	initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "bush" ) ) ), window_data, "bush", assets );
 	initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "leaves" ) ) ), window_data, "leaves", assets );
+  initBackgroundSprite( levels[0]->objects[5].emplace_back( sf::Sprite( *assets.get( "bars" ) ) ), window_data, "bars", assets );
 	levels[0]->colliders.push_back( LevelCollider( {
 		{ 352.5, 1017 },
 		{ 394.5, 1012.5 },

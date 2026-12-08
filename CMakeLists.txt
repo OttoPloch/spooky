@@ -19,9 +19,10 @@ add_executable(app
 	src/game_data.cpp
 	src/asset_manager.cpp
 	src/colliders.cpp
+  src/random.cpp
 )
 
 target_compile_features(app PRIVATE cxx_std_17)
-target_link_libraries(app PRIVATE SFML::Graphics)
+target_link_libraries(app PRIVATE SFML::Graphics SFML::Audio)
 
 # set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT app)

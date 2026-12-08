@@ -10,12 +10,19 @@ AssetManager::AssetManager( WindowData& window_data )
 	textures["pool"] = sf::Texture( "assets/background_pool.png" );
 	textures["bush"] = sf::Texture( "assets/background_bush.png" );
 	textures["leaves"] = sf::Texture( "assets/background_leaves.png" );
+  textures["bars"] = sf::Texture( "assets/background_bars.png" );
 
-	positions["bush"] = { 1726.f/4000 * window_data.frame.size.x, 1732.f/3000 * window_data.frame.size.y };
-	positions["leaves"] = { 636.f/4000 * window_data.frame.size.x, 2148.f/3000 * window_data.frame.size.y };
+	positions["bush"] = { 1602.f, 1732.f };
+	positions["leaves"] = { 636.f, 2148.f };
+  positions["bars"] = { 578.f, 2060.f };
 
 	for ( auto& p : positions )
+  {
+    p.second.x *= window_data.frame.size.x / 4000.f;
+    p.second.y *= window_data.frame.size.y / 3000.f;
+  
 		p.second.x += window_data.frame.position.x;
+  }
 }
 
 sf::Texture* AssetManager::get( std::string path )
